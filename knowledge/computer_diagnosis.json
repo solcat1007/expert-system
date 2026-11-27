@@ -1,0 +1,1024 @@
+{
+  "name": "计算机故障诊断专家系统",
+  "description": "通过症状问答推理电脑故障原因并给出维修建议 —— 基于确定性因子(CF)的不确定性推理",
+  "version": "2.0",
+  "author": "SOLCAT Expert Systems Lab",
+  "rules": [
+    {
+      "id": "BOOT-01",
+      "name": "完全不通电",
+      "conditions": [
+        {
+          "key": "电源指示灯",
+          "op": "==",
+          "value": "灭",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "风扇转动",
+          "op": "==",
+          "value": "否",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "插座有电",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障原因",
+          "value": "电源供应器(PSU)故障",
+          "cf": 1.0,
+          "action_type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "检查电源线连接；用万用表测试 PSU 输出；必要时更换电源",
+          "cf": 1.0,
+          "action_type": "recommend"
+        }
+      ],
+      "cf": 0.95,
+      "priority": 10,
+      "description": "",
+      "enabled": true,
+      "tags": [
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "BOOT-02",
+      "name": "电源已接通但无显示",
+      "conditions": [
+        {
+          "key": "电源指示灯",
+          "op": "==",
+          "value": "亮",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "风扇转动",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "显示器信号",
+          "op": "==",
+          "value": "无",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障原因",
+          "value": "显卡或视频输出故障",
+          "cf": 1.0,
+          "action_type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "重新插拔显卡；换一根视频线；尝试集成显卡接口",
+          "cf": 1.0,
+          "action_type": "recommend"
+        }
+      ],
+      "cf": 0.88,
+      "priority": 9,
+      "description": "",
+      "enabled": true,
+      "tags": [
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "BOOT-03",
+      "name": "主板报警",
+      "conditions": [
+        {
+          "key": "蜂鸣器报警",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障原因",
+          "value": "硬件自检(POST)失败",
+          "cf": 1.0,
+          "action_type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "根据报警声长短查主板手册定位故障部件（常见为内存/显卡）",
+          "cf": 1.0,
+          "action_type": "recommend"
+        }
+      ],
+      "cf": 0.92,
+      "priority": 0,
+      "description": "",
+      "enabled": true,
+      "tags": [
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "BOOT-04",
+      "name": "内存接触不良",
+      "conditions": [
+        {
+          "key": "蜂鸣器报警",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "报警模式",
+          "op": "==",
+          "value": "连续短响",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障原因",
+          "value": "内存条接触不良或损坏",
+          "cf": 1.0,
+          "action_type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "断电后重新插拔内存条，用橡皮擦清洁金手指",
+          "cf": 1.0,
+          "action_type": "recommend"
+        }
+      ],
+      "cf": 0.9,
+      "priority": 11,
+      "description": "",
+      "enabled": true,
+      "tags": [
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "BOOT-05",
+      "name": "反复重启",
+      "conditions": [
+        {
+          "key": "开机表现",
+          "op": "==",
+          "value": "反复重启",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "温度过高",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障原因",
+          "value": "CPU 过热保护",
+          "cf": 1.0,
+          "action_type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "清理散热器灰尘，更换硅脂，检查风扇",
+          "cf": 1.0,
+          "action_type": "recommend"
+        }
+      ],
+      "cf": 0.93,
+      "priority": 0,
+      "description": "",
+      "enabled": true,
+      "tags": [
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "BOOT-06",
+      "name": "反复重启无过热",
+      "conditions": [
+        {
+          "key": "开机表现",
+          "op": "==",
+          "value": "反复重启",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "温度过高",
+          "op": "==",
+          "value": "否",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障原因",
+          "value": "电源供电不足或主板故障",
+          "cf": 1.0,
+          "action_type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "检查大功率设备供电，测试 PSU 电压稳定性",
+          "cf": 1.0,
+          "action_type": "recommend"
+        }
+      ],
+      "cf": 0.8,
+      "priority": 0,
+      "description": "",
+      "enabled": true,
+      "tags": [
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "DISP-01",
+      "name": "屏幕无信号",
+      "conditions": [
+        {
+          "key": "显示器电源",
+          "op": "==",
+          "value": "亮",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "显示器信号",
+          "op": "==",
+          "value": "无",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障原因",
+          "value": "视频信号线或输入源问题",
+          "cf": 1.0,
+          "action_type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "检查 HDMI/DP 线两端，切换显示器输入源",
+          "cf": 1.0,
+          "action_type": "recommend"
+        }
+      ],
+      "cf": 0.9,
+      "priority": 0,
+      "description": "",
+      "enabled": true,
+      "tags": [
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "DISP-02",
+      "name": "花屏",
+      "conditions": [
+        {
+          "key": "显示异常",
+          "op": "==",
+          "value": "花屏",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障原因",
+          "value": "显卡显存或驱动故障",
+          "cf": 1.0,
+          "action_type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "更新/回滚显卡驱动；降低超频；运行显存检测",
+          "cf": 1.0,
+          "action_type": "recommend"
+        }
+      ],
+      "cf": 0.85,
+      "priority": 0,
+      "description": "",
+      "enabled": true,
+      "tags": [
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "DISP-03",
+      "name": "分辨率异常",
+      "conditions": [
+        {
+          "key": "显示异常",
+          "op": "==",
+          "value": "模糊",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "分辨率",
+          "op": "==",
+          "value": "非原生",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障原因",
+          "value": "分辨率未设置为显示器原生分辨率",
+          "cf": 1.0,
+          "action_type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "在系统显示设置中选择「推荐」分辨率",
+          "cf": 1.0,
+          "action_type": "recommend"
+        }
+      ],
+      "cf": 0.98,
+      "priority": 0,
+      "description": "",
+      "enabled": true,
+      "tags": [
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "SYS-01",
+      "name": "蓝屏 BSOD",
+      "conditions": [
+        {
+          "key": "系统表现",
+          "op": "==",
+          "value": "蓝屏",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障原因",
+          "value": "驱动冲突或系统文件损坏",
+          "cf": 1.0,
+          "action_type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "记录蓝屏错误码，安全模式卸载最近驱动，运行 sfc /scannow",
+          "cf": 1.0,
+          "action_type": "recommend"
+        }
+      ],
+      "cf": 0.87,
+      "priority": 0,
+      "description": "",
+      "enabled": true,
+      "tags": [
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "SYS-02",
+      "name": "频繁死机",
+      "conditions": [
+        {
+          "key": "系统表现",
+          "op": "==",
+          "value": "死机",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "内存占用",
+          "op": ">",
+          "value": 90,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障原因",
+          "value": "内存不足导致系统假死",
+          "cf": 1.0,
+          "action_type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "关闭不必要程序，增加物理内存，检查内存泄漏",
+          "cf": 1.0,
+          "action_type": "recommend"
+        }
+      ],
+      "cf": 0.9,
+      "priority": 0,
+      "description": "",
+      "enabled": true,
+      "tags": [
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "SYS-03",
+      "name": "系统运行缓慢",
+      "conditions": [
+        {
+          "key": "系统表现",
+          "op": "==",
+          "value": "卡顿",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "磁盘类型",
+          "op": "==",
+          "value": "HDD",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "磁盘占用率",
+          "op": ">",
+          "value": 80,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障原因",
+          "value": "机械硬盘瓶颈",
+          "cf": 1.0,
+          "action_type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "升级到 SSD 将显著改善；或清理磁盘、禁用高占用服务",
+          "cf": 1.0,
+          "action_type": "recommend"
+        }
+      ],
+      "cf": 0.93,
+      "priority": 8,
+      "description": "",
+      "enabled": true,
+      "tags": [
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "SYS-04",
+      "name": "开机启动慢",
+      "conditions": [
+        {
+          "key": "系统表现",
+          "op": "==",
+          "value": "开机慢",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "开机自启动项",
+          "op": ">",
+          "value": 10,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障原因",
+          "value": "启动项过多",
+          "cf": 1.0,
+          "action_type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "在任务管理器中禁用不必要的开机启动项",
+          "cf": 1.0,
+          "action_type": "recommend"
+        }
+      ],
+      "cf": 0.95,
+      "priority": 0,
+      "description": "",
+      "enabled": true,
+      "tags": [
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "SYS-05",
+      "name": "系统文件损坏",
+      "conditions": [
+        {
+          "key": "系统表现",
+          "op": "==",
+          "value": "报错",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "错误关键词",
+          "op": "contains",
+          "value": "dll",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障原因",
+          "value": "动态链接库缺失或损坏",
+          "cf": 1.0,
+          "action_type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "运行 DISM /Online /Cleanup-Image /RestoreHealth 后再运行 sfc",
+          "cf": 1.0,
+          "action_type": "recommend"
+        }
+      ],
+      "cf": 0.88,
+      "priority": 0,
+      "description": "",
+      "enabled": true,
+      "tags": [
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "NET-01",
+      "name": "无法上网",
+      "conditions": [
+        {
+          "key": "网络连接",
+          "op": "==",
+          "value": "已连接",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "IP 地址",
+          "op": "==",
+          "value": "169.254.x.x",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障原因",
+          "value": "DHCP 获取地址失败",
+          "cf": 1.0,
+          "action_type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "重启路由器；执行 ipconfig /release 和 /renew",
+          "cf": 1.0,
+          "action_type": "recommend"
+        }
+      ],
+      "cf": 0.96,
+      "priority": 0,
+      "description": "",
+      "enabled": true,
+      "tags": [
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "NET-02",
+      "name": "WiFi 信号弱",
+      "conditions": [
+        {
+          "key": "网络类型",
+          "op": "==",
+          "value": "WiFi",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "信号强度",
+          "op": "<",
+          "value": -70,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障原因",
+          "value": "无线信号衰减",
+          "cf": 1.0,
+          "action_type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "靠近路由器，调整天线方向，切换 5GHz 频段，避免干扰",
+          "cf": 1.0,
+          "action_type": "recommend"
+        }
+      ],
+      "cf": 0.92,
+      "priority": 0,
+      "description": "",
+      "enabled": true,
+      "tags": [
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "NET-03",
+      "name": "DNS 解析失败",
+      "conditions": [
+        {
+          "key": "网络连接",
+          "op": "==",
+          "value": "已连接",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "能 ping 通 IP",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "能打开网页",
+          "op": "==",
+          "value": "否",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障原因",
+          "value": "DNS 配置错误",
+          "cf": 1.0,
+          "action_type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "更换 DNS 为 8.8.8.8 或 114.114.114.114，执行 ipconfig /flushdns",
+          "cf": 1.0,
+          "action_type": "recommend"
+        }
+      ],
+      "cf": 0.94,
+      "priority": 9,
+      "description": "",
+      "enabled": true,
+      "tags": [
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "NET-04",
+      "name": "完全无网络连接",
+      "conditions": [
+        {
+          "key": "网络连接",
+          "op": "==",
+          "value": "未连接",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "无线开关",
+          "op": "==",
+          "value": "关",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障原因",
+          "value": "无线功能未开启",
+          "cf": 1.0,
+          "action_type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "打开无线开关或按 Fn+F2/F12 启用无线网卡",
+          "cf": 1.0,
+          "action_type": "recommend"
+        }
+      ],
+      "cf": 0.99,
+      "priority": 0,
+      "description": "",
+      "enabled": true,
+      "tags": [
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "PERF-01",
+      "name": "CPU 占用高",
+      "conditions": [
+        {
+          "key": "CPU占用率",
+          "op": ">",
+          "value": 90,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "系统表现",
+          "op": "==",
+          "value": "卡顿",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障原因",
+          "value": "后台进程占用 CPU",
+          "cf": 1.0,
+          "action_type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "任务管理器查看高占用进程，结束异常进程或查杀病毒",
+          "cf": 1.0,
+          "action_type": "recommend"
+        }
+      ],
+      "cf": 0.91,
+      "priority": 0,
+      "description": "",
+      "enabled": true,
+      "tags": [
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "PERF-02",
+      "name": "游戏帧率低",
+      "conditions": [
+        {
+          "key": "场景",
+          "op": "==",
+          "value": "游戏",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "显卡占用率",
+          "op": ">",
+          "value": 95,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "分辨率",
+          "op": "==",
+          "value": "4K",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障原因",
+          "value": "显卡性能不足",
+          "cf": 1.0,
+          "action_type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "降低分辨率或画质，开启 DLSS/FSR，关闭垂直同步",
+          "cf": 1.0,
+          "action_type": "recommend"
+        }
+      ],
+      "cf": 0.89,
+      "priority": 0,
+      "description": "",
+      "enabled": true,
+      "tags": [
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "PERF-03",
+      "name": "电池续航短",
+      "conditions": [
+        {
+          "key": "设备类型",
+          "op": "==",
+          "value": "笔记本",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "电池健康度",
+          "op": "<",
+          "value": 70,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障原因",
+          "value": "电池老化",
+          "cf": 1.0,
+          "action_type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "考虑更换电池；平时避免电量耗尽再充电",
+          "cf": 1.0,
+          "action_type": "recommend"
+        }
+      ],
+      "cf": 0.94,
+      "priority": 0,
+      "description": "",
+      "enabled": true,
+      "tags": [
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "STOR-01",
+      "name": "磁盘空间不足",
+      "conditions": [
+        {
+          "key": "磁盘剩余空间",
+          "op": "<",
+          "value": 5,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障原因",
+          "value": "存储空间耗尽",
+          "cf": 1.0,
+          "action_type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "清理临时文件（%temp%），卸载不常用软件，迁移大文件",
+          "cf": 1.0,
+          "action_type": "recommend"
+        }
+      ],
+      "cf": 0.99,
+      "priority": 0,
+      "description": "",
+      "enabled": true,
+      "tags": [
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "STOR-02",
+      "name": "硬盘异响",
+      "conditions": [
+        {
+          "key": "硬盘声音",
+          "op": "==",
+          "value": "咔咔响",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障原因",
+          "value": "硬盘机械故障（危险）",
+          "cf": 1.0,
+          "action_type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "⚠ 立即备份重要数据！用 CrystalDiskInfo 检测 SMART 状态",
+          "cf": 1.0,
+          "action_type": "recommend"
+        }
+      ],
+      "cf": 0.97,
+      "priority": 15,
+      "description": "",
+      "enabled": true,
+      "tags": [
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "META-01",
+      "name": "多症状综合-硬件老化",
+      "conditions": [
+        {
+          "key": "设备使用年限",
+          "op": ">",
+          "value": 7,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "故障原因",
+          "op": "contains",
+          "value": "故障",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "温度过高",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "综合结论",
+          "value": "设备整体老化，建议评估更换成本",
+          "cf": 1.0,
+          "action_type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "综合散热清理+硬件检测，必要时更换整机",
+          "cf": 1.0,
+          "action_type": "recommend"
+        }
+      ],
+      "cf": 0.75,
+      "priority": 0,
+      "description": "",
+      "enabled": true,
+      "tags": [
+        "诊断"
+      ],
+      "fire_count": 0
+    }
+  ],
+  "egg": "SOLCAT-ES-2K26"
+}

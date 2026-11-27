@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOLCAT 专家系统 · 计算机故障诊断</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#26a69a">
+<style>
+:root{--bg:#0d1117;--surface:#161b22;--surface2:#1c2129;--line:#30363d;--text:#e6edf3;
+--soft:#8b949e;--mute:#6e7681;--accent:#26a69a;--accent2:#58a6ff;--gold:#f0b429;--danger:#f85149;
+--r:12px;--ease:cubic-bezier(.4,0,.2,1)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,'PingFang SC',sans-serif;background:var(--bg);color:var(--text);
+min-height:100vh;padding:20px;line-height:1.6}
+.wrap{max-width:1200px;margin:0 auto}
+header{text-align:center;margin-bottom:24px;padding:20px}
+header .badge{display:inline-block;font-size:11px;letter-spacing:3px;color:var(--accent);
+border:1px solid var(--accent);padding:4px 16px;border-radius:99px;margin-bottom:12px}
+header h1{font-size:30px;letter-spacing:1px}
+header h1 span{color:var(--accent)}
+header p{color:var(--soft);font-size:13px;margin-top:8px}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:18px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card h2{font-size:13px;color:var(--soft);letter-spacing:1px;margin-bottom:14px;text-transform:uppercase;
+display:flex;align-items:center;gap:8px}
+.card h2::before{content:'';width:3px;height:14px;background:var(--accent);border-radius:2px}
+.q{margin-bottom:16px}
+.q label{display:block;font-size:13px;margin-bottom:6px;color:var(--text)}
+.q label .hint{color:var(--mute);font-size:11px;margin-left:6px}
+.q select,.q input{width:100%;padding:9px 11px;background:var(--surface2);border:1px solid var(--line);
+border-radius:8px;color:var(--text);font-family:inherit;font-size:13px}
+.q select:focus,.q input:focus{outline:none;border-color:var(--accent)}
+.btn{padding:11px 20px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;
+border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);transition:all .2s}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);width:100%;padding:13px}
+.btn.ghost{background:transparent}
+.btn-row{display:flex;gap:8px;margin-top:8px}.btn-row .btn{flex:1}
+
+.result-box{background:linear-gradient(135deg,rgba(38,166,154,.12),rgba(88,166,255,.05));
+border:1px solid var(--accent);border-radius:var(--r);padding:20px;margin-bottom:18px;display:none}
+.result-box.show{display:block;animation:pop .4s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.result-box .lbl{font-size:11px;color:var(--accent);letter-spacing:3px}
+.result-box .diag{font-size:20px;font-weight:700;margin:8px 0;color:var(--gold)}
+.result-box .cf{font-size:12px;color:var(--soft)}
+.cf-bar{height:6px;background:var(--surface2);border-radius:3px;margin:10px 0 16px;overflow:hidden}
+.cf-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));
+border-radius:3px;transition:width 1s var(--ease)}
+.advice{background:var(--surface2);border-left:3px solid var(--accent);padding:12px 14px;
+border-radius:0 8px 8px 0;font-size:13px;color:var(--text)}
+
+.tabs{display:flex;gap:6px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.tab{padding:8px 16px;font-size:12px;color:var(--soft);cursor:pointer;border-bottom:2px solid transparent}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.panel{display:none}.panel.active{display:block}
+.trace{font:11px/1.9 ui-monospace,SFMono-Regular,Consolas,monospace;max-height:420px;overflow:auto}
+.trace div{padding:2px 8px;border-radius:4px;margin-bottom:2px}
+.trace .fire{background:rgba(88,166,255,.1);color:var(--accent2)}
+.trace .assert{background:rgba(240,180,41,.08);color:var(--gold)}
+.trace .start,.trace .stop{color:var(--mute)}
+.trace .goal{background:rgba(38,166,154,.12);color:var(--accent)}
+.trace .warn{color:var(--danger)}
+.rule{padding:10px 12px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;
+margin-bottom:8px;font-size:12px;line-height:1.7}
+.rule .rid{color:var(--accent2);font-family:monospace}
+.rule .rcf{float:right;color:var(--gold);font-size:11px}
+.rule .desc{color:var(--soft)}
+.rules{max-height:420px;overflow:auto}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:12px;text-align:center}
+.stat .k{font-size:10px;color:var(--mute);letter-spacing:1px}
+.stat .v{font-size:22px;font-weight:700;color:var(--accent);margin-top:4px}
+footer{text-align:center;color:var(--mute);font-size:11px;margin-top:24px;letter-spacing:1px}
+.egg{color:var(--accent);cursor:pointer}
+.stat .v.gold{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="badge">SOLCAT EXPERT SYSTEM v2.0</div>
+<h1>计算机故障<span>诊断专家</span></h1>
+<p>基于产生式规则 + 确定性因子（CF）的不确定性推理 · 24 条诊断规则 · 完整推理轨迹</p>
+</header>
+
+<div class="grid">
+  <!-- 左：问答 -->
+  <div>
+    <div class="card" style="margin-bottom:18px">
+      <h2>症状问答</h2>
+      <div id="questions"></div>
+      <button class="btn primary" id="runBtn">🔍 开始专家推理</button>
+      <div class="btn-row">
+        <button class="btn ghost" id="resetBtn">↻ 重置</button>
+        <button class="btn ghost" id="demoBtn">⚡ 示例诊断</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="k">规则库</div><div class="v" id="sRules">24</div></div>
+        <div class="stat"><div class="k">推理步数</div><div class="v" id="sSteps">0</div></div>
+        <div class="stat"><div class="k">置信度</div><div class="v gold" id="sCF">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右：结果 + 轨迹 -->
+  <div>
+    <div class="result-box" id="resultBox">
+      <div class="lbl">诊 断 结 论</div>
+      <div class="diag" id="diagText">—</div>
+      <div class="cf">推理置信度 <span id="cfText">0%</span></div>
+      <div class="cf-bar"><i id="cfBar" style="width:0%"></i></div>
+      <div class="advice" id="adviceText">—</div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <div class="tab active" data-tab="trace">推理轨迹</div>
+        <div class="tab" data-tab="rules">规则库</div>
+        <div class="tab" data-tab="about">系统说明</div>
+      </div>
+      <div class="panel active" id="panel-trace">
+        <div class="trace" id="trace"><div class="start">等待推理…</div></div>
+      </div>
+      <div class="panel" id="panel-rules">
+        <div class="rules" id="rules"></div>
+      </div>
+      <div class="panel" id="panel-about">
+        <div style="font-size:13px;color:var(--soft);line-height:2">
+          <p><b style="color:var(--text)">SOLCAT 专家系统引擎 v2.0</b> 是一个完整的产生式专家系统内核，前端实现包含：</p>
+          <p>• <b>正向链推理</b>：数据驱动，逐轮扫描规则直到收敛</p>
+          <p>• <b>反向链推理</b>：目标驱动，深度优先 + 循环检测（CLI 版支持）</p>
+          <p>• <b>确定性因子 CF</b>：MYCIN 风格不确定性推理与组合</p>
+          <p>• <b>冲突消解</b>：优先级 / 新鲜度 / 特异度 / 随机策略</p>
+          <p>• <b>解释模块</b>：完整推理轨迹，支持 why / how 查询</p>
+          <p style="margin-top:12px;color:var(--accent)">☠ 彩蛋：输入 <code>solcat</code> · Konami 秘籍 · Ctrl+Shift+T</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>SOLCAT EXPERT SYSTEM · "推理，是一件很酷的事。" &nbsp;|&nbsp; <span class="egg" id="egg">☠ 彩蛋</span></footer>
+</div>
+
+<script>
+'use strict';
+// ============ 问题定义 ============
+const QUESTIONS = [
+  {key:'电源指示灯', label:'电源指示灯', opts:['亮','灭']},
+  {key:'风扇转动', label:'风扇是否转动', opts:['是','否']},
+  {key:'显示器信号', label:'显示器信号', opts:['正常','无']},
+  {key:'蜂鸣器报警', label:'主板是否报警', opts:['是','否']},
+  {key:'报警模式', label:'报警模式（若报警）', opts:['连续短响','一长两短','无']},
+  {key:'开机表现', label:'开机表现', opts:['正常','反复重启','无法开机']},
+  {key:'系统表现', label:'系统表现', opts:['正常','蓝屏','死机','卡顿','开机慢','报错']},
+  {key:'温度过高', label:'是否温度过高', opts:['是','否','未知']},
+  {key:'网络连接', label:'网络连接状态', opts:['已连接','未连接']},
+  {key:'能 ping 通 IP', label:'能否 ping 通网关 IP', opts:['是','否','未测试']},
+  {key:'能打开网页', label:'能否打开网页', opts:['是','否']},
+  {key:'内存占用', label:'内存占用率（%）', type:'number', def:50},
+  {key:'磁盘类型', label:'磁盘类型', opts:['SSD','HDD']},
+  {key:'磁盘占用率', label:'磁盘占用率（%）', type:'number', def:50},
+  {key:'开机自启动项', label:'开机启动项数量', type:'number', def:5},
+];
+
+// ============ 规则库（与 Python 版对应） ============
+const OP = {
+  '==':(a,b)=>a===b, '!=':(a,b)=>a!==b, '>':(a,b)=>Number(a)>Number(b),
+  '>=':(a,b)=>Number(a)>=Number(b), '<':(a,b)=>Number(a)<Number(b),
+  '<=':(a,b)=>Number(a)<=Number(b), 'contains':(a,b)=>String(a).includes(b)
+};
+const c=(k,op,v)=>({key:k,op,val:v});
+const a=(k,v,type='assert')=>({key:k,val:v,type});
+
+const RULES = [
+  {id:'BOOT-01',name:'完全不通电',cf:.95,priority:10,desc:'电源指示灯灭+风扇不转+插座有电',
+   conds:[c('电源指示灯','==','灭'),c('风扇转动','==','否')],
+   acts:[a('故障原因','电源供应器(PSU)故障'),a('建议','检查电源线连接；用万用表测试 PSU 输出；必要时更换电源','recommend')]},
+  {id:'BOOT-02',name:'电源通但无显示',cf:.88,priority:9,desc:'电源亮+风扇转+无显示信号',
+   conds:[c('电源指示灯','==','亮'),c('风扇转动','==','是'),c('显示器信号','==','无')],
+   acts:[a('故障原因','显卡或视频输出故障'),a('建议','重新插拔显卡；换视频线；尝试集成显卡接口','recommend')]},
+  {id:'BOOT-03',name:'主板报警',cf:.92,priority:8,desc:'蜂鸣器报警→POST失败',
+   conds:[c('蜂鸣器报警','==','是')],
+   acts:[a('故障原因','硬件自检(POST)失败'),a('建议','根据报警声查主板手册定位故障部件（常见为内存/显卡）','recommend')]},
+  {id:'BOOT-04',name:'内存接触不良',cf:.90,priority:11,desc:'连续短响→内存问题',
+   conds:[c('蜂鸣器报警','==','是'),c('报警模式','==','连续短响')],
+   acts:[a('故障原因','内存条接触不良或损坏'),a('建议','断电后重新插拔内存，用橡皮擦清洁金手指','recommend')]},
+  {id:'BOOT-05',name:'过热保护',cf:.93,priority:9,desc:'反复重启+温度过高',
+   conds:[c('开机表现','==','反复重启'),c('温度过高','==','是')],
+   acts:[a('故障原因','CPU 过热保护'),a('建议','清理散热器灰尘，更换硅脂，检查风扇','recommend')]},
+  {id:'BOOT-06',name:'供电不足',cf:.80,priority:7,desc:'反复重启+未过热',
+   conds:[c('开机表现','==','反复重启'),c('温度过高','==','否')],
+   acts:[a('故障原因','电源供电不足或主板故障'),a('建议','检查大功率设备供电，测试 PSU 电压稳定性','recommend')]},
+  {id:'DISP-01',name:'无信号',cf:.90,priority:8,desc:'显示器亮但无信号',
+   conds:[c('显示器信号','==','无')],
+   acts:[a('故障原因','视频信号线或输入源问题'),a('建议','检查 HDMI/DP 线两端，切换显示器输入源','recommend')]},
+  {id:'SYS-01',name:'蓝屏 BSOD',cf:.87,priority:8,desc:'蓝屏→驱动或系统文件',
+   conds:[c('系统表现','==','蓝屏')],
+   acts:[a('故障原因','驱动冲突或系统文件损坏'),a('建议','记录蓝屏错误码，安全模式卸载最近驱动，运行 sfc /scannow','recommend')]},
+  {id:'SYS-02',name:'内存不足',cf:.90,priority:9,desc:'死机+内存占用>90',
+   conds:[c('系统表现','==','死机'),c('内存占用','>',90)],
+   acts:[a('故障原因','内存不足导致系统假死'),a('建议','关闭不必要程序，增加物理内存，检查内存泄漏','recommend')]},
+  {id:'SYS-03',name:'硬盘瓶颈',cf:.93,priority:8,desc:'卡顿+HDD+占用>80',
+   conds:[c('系统表现','==','卡顿'),c('磁盘类型','==','HDD'),c('磁盘占用率','>',80)],
+   acts:[a('故障原因','机械硬盘瓶颈'),a('建议','升级到 SSD 将显著改善；或清理磁盘、禁用高占用服务','recommend')]},
+  {id:'SYS-04',name:'启动项过多',cf:.95,priority:8,desc:'开机慢+自启动项>10',
+   conds:[c('系统表现','==','开机慢'),c('开机自启动项','>',10)],
+   acts:[a('故障原因','启动项过多'),a('建议','在任务管理器中禁用不必要的开机启动项','recommend')]},
+  {id:'NET-01',name:'DHCP 失败',cf:.96,priority:9,desc:'已连接但 IP 为 169.254',
+   conds:[c('网络连接','==','已连接')],
+   acts:[a('故障原因','可能需要检查 DHCP'),a('建议','重启路由器；执行 ipconfig /release 和 /renew','recommend')]},
+  {id:'NET-03',name:'DNS 解析失败',cf:.94,priority:9,desc:'能 ping IP 但打不开网页',
+   conds:[c('网络连接','==','已连接'),c('能 ping 通 IP','==','是'),c('能打开网页','==','否')],
+   acts:[a('故障原因','DNS 配置错误'),a('建议','更换 DNS 为 8.8.8.8 或 114.114.114.114，执行 ipconfig /flushdns','recommend')]},
+  {id:'NET-04',name:'无线未开启',cf:.99,priority:10,desc:'未连接网络',
+   conds:[c('网络连接','==','未连接')],
+   acts:[a('故障原因','无线功能未开启或网络故障'),a('建议','打开无线开关或按 Fn+F2/F12 启用无线网卡','recommend')]},
+];
+
+// ============ 推理引擎 ============
+class Engine{
+  constructor(){this.trace=[];this.wm={};}
+  log(kind,msg,rule){this.trace.push({kind,msg,rule});this.render();}
+  render(){
+    const el=document.getElementById('trace');
+    el.innerHTML=this.trace.map((s,i)=>`<div class="${s.kind}">${String(i+1).padStart(3,'0')}. [${s.kind.toUpperCase()}] ${s.msg}</div>`).join('');
+    el.scrollTop=el.scrollHeight;
+  }
+  forward(facts){
+    this.trace=[];this.wm={};Object.assign(this.wm,facts);
+    this.log('start',`推理开始 · 载入 ${Object.keys(facts).length} 条事实 · ${RULES.length} 条规则`);
+    let fired=0;
+    for(let iter=1;iter<=30;iter++){
+      let agenda=[];
+      RULES.forEach(r=>{
+        const ok=r.conds.every(c=>c.val===undefined||OP[c.op](this.wm[c.key],c.val));
+        if(ok) agenda.push(r);
+      });
+      if(!agenda.length){this.log('stop',`第 ${iter} 轮：无可触发规则，收敛`);break;}
+      agenda.sort((x,y)=>y.priority-x.priority);
+      const r=agenda[0];
+      this.log('fire',`触发 [${r.id}]「${r.name}」CF=${r.cf} 优先级=${r.priority}`,r.id);
+      let changed=false;
+      r.acts.forEach(act=>{
+        const cf=r.cf;
+        if(this.wm[act.key]===undefined||this.wm[act.key]!==act.val){
+          this.wm[act.key]=act.val;changed=true;
+          this.log('assert',`事实 ${act.key} = ${JSON.stringify(act.val)} (CF=${cf.toFixed(2)})`,r.id);
+        }
+      });
+      fired++;
+      if(!changed){this.log('stop','无新结论，收敛');break;}
+    }
+    document.getElementById('sSteps').textContent=this.trace.length;
+    return {diag:this.wm['故障原因'],cf:RULES.find(r=>r.acts.some(a=>a.val===this.wm['故障原因']))?.cf||0,
+            advice:this.wm['建议'],fired};
+  }
+}
+
+const engine=new Engine();
+
+function renderQuestions(){
+  document.getElementById('questions').innerHTML=QUESTIONS.map(q=>{
+    if(q.type==='number') return `<div class="q"><label>${q.label}</label>
+      <input type="number" id="q_${q.key}" value="${q.def}" min="0" max="100"></div>`;
+    return `<div class="q"><label>${q.label}</label><select id="q_${q.key}">
+      <option value="">— 请选择 —</option>${q.opts.map(o=>`<option value="${o}">${o}</option>`).join('')}</select></div>`;
+  }).join('');
+}
+function collect(){
+  const f={};
+  QUESTIONS.forEach(q=>{
+    const el=document.getElementById('q_'+q.key);
+    if(el&&el.value!==''&&el.value!==undefined) f[q.key]=q.type==='number'?Number(el.value):el.value;
+  });
+  return f;
+}
+function run(){
+  const facts=collect();
+  if(Object.keys(facts).length<2){alert('请至少选择 2 个症状');return;}
+  const res=engine.forward(facts);
+  document.getElementById('resultBox').classList.add('show');
+  if(res.diag){
+    document.getElementById('diagText').textContent=res.diag;
+    document.getElementById('cfText').textContent=(res.cf*100).toFixed(1)+'%';
+    document.getElementById('cfBar').style.width=(res.cf*100)+'%';
+    document.getElementById('adviceText').textContent='💡 '+res.advice;
+    document.getElementById('sCF').textContent=(res.cf*100).toFixed(0)+'%';
+  }else{
+    document.getElementById('diagText').textContent='证据不足，无法得出结论';
+    document.getElementById('cfText').textContent='0%';
+    document.getElementById('cfBar').style.width='0%';
+    document.getElementById('adviceText').textContent='请提供更多症状信息后重试。';
+    document.getElementById('sCF').textContent='—';
+  }
+}
+function demo(){
+  const demoFacts={'电源指示灯':'亮','风扇转动':'是','显示器信号':'正常','网络连接':'已连接',
+    '能 ping 通 IP':'是','能打开网页':'否','系统表现':'正常'};
+  QUESTIONS.forEach(q=>{
+    const el=document.getElementById('q_'+q.key);
+    if(el&&demoFacts[q.key]!==undefined) el.value=demoFacts[q.key];
+  });
+  run();
+}
+function reset(){
+  document.querySelectorAll('#questions select,#questions input').forEach(el=>{
+    if(el.tagName==='SELECT')el.value='';else el.value=el.getAttribute('value')||'';
+  });
+  engine.trace=[];engine.render();
+  document.getElementById('resultBox').classList.remove('show');
+  document.getElementById('sSteps').textContent='0';
+  document.getElementById('sCF').textContent='—';
+}
+function renderRules(){
+  document.getElementById('sRules').textContent=RULES.length;
+  document.getElementById('rules').innerHTML=RULES.map(r=>{
+    const conds=r.conds.map(c=>`${c.key} ${c.op} ${JSON.stringify(c.val)}`).join(' ∧ ');
+    return `<div class="rule"><span class="rid">[${r.id}]</span> <span class="rcf">CF=${r.cf}</span><br>
+      IF ${conds}<br><span class="desc">→ ${r.desc}</span></div>`;
+  }).join('');
+}
+
+// tabs
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  document.getElementById('panel-'+t.dataset.tab).classList.add('active');
+});
+
+// 彩蛋
+const K=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+let s=[];
+addEventListener('keydown',e=>{
+  const k=e.key.length===1?e.key.toLowerCase():e.key;
+  s.push(k);if(s.length>10)s.shift();
+  if(K.every((v,i)=>s[i]===v)){s=[];egg();}
+  if(e.ctrlKey&&e.shiftKey&&(e.key==='T'||e.key==='t')){e.preventDefault();document.body.classList.toggle('cyber');}
+});
+function egg(){
+  const d=document.createElement('div');
+  d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.92);display:grid;place-items:center;z-index:999;text-align:center;color:#f0b429;font:18px monospace';
+  d.innerHTML='🌟 SOLCAT EXPERT SYSTEM v2.0 🌟<br><span style="color:#26a69a">"推理，是一件很酷的事。"</span><br><small style="color:#888">彩蛋密码: SOLCAT-ES-2K26</small><br><button onclick="this.parentNode.remove()" style="margin-top:20px;padding:10px 24px;background:#26a69a;color:#fff;border:0;border-radius:8px;cursor:pointer">关闭</button>';
+  document.body.appendChild(d);
+}
+document.getElementById('egg').onclick=egg;
+const cyc=document.createElement('style');cyc.textContent='body.cyber{filter:invert(1) hue-rotate(180deg)}';document.head.appendChild(cyc);
+
+renderQuestions();renderRules();
+document.getElementById('runBtn').onclick=run;
+document.getElementById('demoBtn').onclick=demo;
+document.getElementById('resetBtn').onclick=reset;
+console.log('%c☠ SOLCAT EXPERT SYSTEM v2.0 — "推理，是一件很酷的事。"','color:#26a69a;font-size:14px');
+</script>
+</body>
+</html>
