@@ -7,12 +7,20 @@ SOLCAT 专家系统命令行应用
 """
 
 import sys, os, json, argparse
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "engine"))
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "knowledge"))
+_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+for _sub in ("engine", "knowledge"):
+    _p = os.path.join(_ROOT, _sub)
+    if os.path.isdir(_p) and _p not in sys.path:
+        sys.path.insert(0, _p)
 
-from core import (KnowledgeBase, Fact, InferenceEngine, Operator,
-                  ConflictStrategy, EGG_BANNER, EGG_SECRET)
-from computer_diagnosis import build_computer_kb
+try:
+    from core import (KnowledgeBase, Fact, InferenceEngine, Operator,
+                      ConflictStrategy, EGG_BANNER, EGG_SECRET)
+    from computer_diagnosis import build_computer_kb
+except ImportError:
+    from engine.core import (KnowledgeBase, Fact, InferenceEngine, Operator,
+                             ConflictStrategy, EGG_BANNER, EGG_SECRET)
+    from knowledge.computer_diagnosis import build_computer_kb
 
 
 def make_default_kb():
